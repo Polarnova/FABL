@@ -13,6 +13,7 @@ import FABLBlueprint.Chapter03
 import FABLBlueprint.Chapter04
 import FABLBlueprint.Chapter05
 import FABLBlueprint.Chapter06
+import FABLBlueprint.Chapter07
 
 open Verso.Genre
 open Verso.Genre.Manual
@@ -53,11 +54,16 @@ Chapter 5: Majority and threshold functions
 Chapter 6: Pseudorandomness and F₂-polynomials
 :::
 
+:::group "fabl-chapter-7"
+Chapter 7: Property testing, PCPPs, and CSPs
+:::
+
 {include 0 FABLBlueprint.Chapter01}
 {include 0 FABLBlueprint.Chapter02}
 {include 0 FABLBlueprint.Chapter03}
 {include 0 FABLBlueprint.Chapter04}
 {include 0 FABLBlueprint.Chapter05}
 {include 0 FABLBlueprint.Chapter06}
+{include 0 FABLBlueprint.Chapter07}
 
 {blueprint_graph (direction := LR) (preview := hover) (previewPlacement := anchored)}

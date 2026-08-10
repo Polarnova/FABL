@@ -246,3 +246,20 @@ J=\left\{i\in[n]:
 `
 Then $`|J|\le\frac1{\delta\epsilon}`.
 :::
+
+:::lemma_ "support-exercise-2.48" (parent := "fabl-chapter-2") (lean := "FABL.fourierCoeff_affineCombination, FABL.fourierSquareFunctional, FABL.fourierSquareFunctional_affine_le, FABL.convexOn_fourierSquareFunctional, FABL.fourierSquareFunctional_uniformExpectation_le") (uses := "definition-1.10, proposition-1.8") (tags := "section-2-4, support, fidelity-exact")
+*Exercise 2.48.* Let nonnegative coefficients $`c_S\ge0` be fixed and set
+$$`
+ \mathcal F[f]=\sum_{S\subseteq[n]}c_S\widehat f(S)^2.
+`
+Then $`\mathcal F` is convex: for every
+$`f,g:\{-1,1\}^n\to\mathbb R` and $`\theta\in[0,1]`,
+$$`
+ \mathcal F[\theta f+(1-\theta)g]
+ \le
+ \theta\mathcal F[f]+(1-\theta)\mathcal F[g].
+`
+In particular this applies to variance, every level Fourier weight,
+coordinate and total influence, stable influence, and noise stability with
+a nonnegative correlation parameter.
+:::

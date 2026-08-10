@@ -566,20 +566,20 @@ theorem thresholdOfParities_hasThresholdOfThresholdsSizeAtMost
 def completeQuadraticBit (x : 𝔽₂^[n]) : 𝔽₂ :=
   ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, x i * x j
 
-private def completeQuadraticPolar (x z : 𝔽₂^[n]) : 𝔽₂ :=
+def completeQuadraticPolar (x z : 𝔽₂^[n]) : 𝔽₂ :=
   ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, (x i * z j + z i * x j)
 
-private theorem completeQuadraticBit_add (x z : 𝔽₂^[n]) :
+theorem completeQuadraticBit_add (x z : 𝔽₂^[n]) :
     completeQuadraticBit (x + z) =
       completeQuadraticBit x + completeQuadraticBit z + completeQuadraticPolar x z := by
   simp only [completeQuadraticBit, completeQuadraticPolar, Pi.add_apply, add_mul, mul_add,
     Finset.sum_add_distrib]
   ring
 
-private def completeQuadraticPolarFrequency (z : 𝔽₂^[n]) : 𝔽₂^[n] :=
+def completeQuadraticPolarFrequency (z : 𝔽₂^[n]) : 𝔽₂^[n] :=
   fun i ↦ ∑ j ∈ ({i} : Finset (Fin n))ᶜ, z j
 
-private theorem completeQuadraticPolar_eq_dotProduct
+theorem completeQuadraticPolar_eq_dotProduct
     (x z : 𝔽₂^[n]) :
     completeQuadraticPolar x z =
       f₂DotProduct (completeQuadraticPolarFrequency z) x := by

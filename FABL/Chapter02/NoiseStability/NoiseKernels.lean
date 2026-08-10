@@ -303,6 +303,18 @@ theorem pmfExpectation_const_one {Ω : Type*} [Fintype Ω] (p : PMF Ω) :
   rw [pmfExpectation_eq_integral]
   simp
 
+/-- Expectation under a point mass is evaluation at its support point. -/
+theorem pmfExpectation_pure {Ω : Type*} [Fintype Ω]
+    (point : Ω) (payoff : Ω → ℝ) :
+    pmfExpectation (PMF.pure point) payoff = payoff point := by
+  classical
+  unfold pmfExpectation
+  rw [Finset.sum_eq_single point]
+  · simp
+  · intro other _ hother
+    simp [PMF.pure_apply, hother]
+  · simp
+
 /-- The law of total expectation for finite PMFs. -/
 theorem pmfExpectation_bind {Ω Λ : Type*} [Fintype Ω] [Fintype Λ]
     (p : PMF Ω) (q : Ω → PMF Λ) (f : Λ → ℝ) :
@@ -356,6 +368,30 @@ theorem pmfExpectation_add {Ω : Type*} [Fintype Ω]
   intro x _
   ring
 
+/-- Finite PMF expectation commutes with a finite sum. -/
+theorem pmfExpectation_sum {Ω ι : Type*} [Fintype Ω] [Fintype ι]
+    (p : PMF Ω) (f : ι → Ω → ℝ) :
+    pmfExpectation p (fun x ↦ ∑ i, f i x) =
+      ∑ i, pmfExpectation p (f i) := by
+  classical
+  unfold pmfExpectation
+  simp_rw [Finset.mul_sum]
+  exact Finset.sum_comm
+
+/-- Normalized finite expectation commutes with finite PMF expectation. -/
+theorem fintypeExpectation_pmfExpectation_comm
+    {I Ω : Type*} [Fintype I] [Nonempty I] [Fintype Ω]
+    (p : PMF Ω) (f : I → Ω → ℝ) :
+    (𝔼 i : I, pmfExpectation p (f i)) =
+      pmfExpectation p (fun x ↦ 𝔼 i : I, f i x) := by
+  simp only [Fintype.expect_eq_sum_div_card]
+  unfold pmfExpectation
+  rw [Finset.sum_comm, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [← Finset.mul_sum]
+  ring
+
 /-- The expectation of a constant under a finite PMF is that constant. -/
 theorem pmfExpectation_const {Ω : Type*} [Fintype Ω]
     (p : PMF Ω) (c : ℝ) :
@@ -364,6 +400,21 @@ theorem pmfExpectation_const {Ω : Type*} [Fintype Ω]
     funext x
     simp]
   rw [pmfExpectation_const_mul, pmfExpectation_const_one, mul_one]
+
+/-- Finite PMF expectation is monotone. -/
+theorem pmfExpectation_mono {Ω : Type*} [Fintype Ω]
+    (p : PMF Ω) {f g : Ω → ℝ} (hfg : ∀ x, f x ≤ g x) :
+    pmfExpectation p f ≤ pmfExpectation p g := by
+  unfold pmfExpectation
+  exact Finset.sum_le_sum fun x _ ↦
+    mul_le_mul_of_nonneg_left (hfg x) ENNReal.toReal_nonneg
+
+/-- A pointwise nonnegative random variable has nonnegative finite PMF expectation. -/
+theorem pmfExpectation_nonneg {Ω : Type*} [Fintype Ω]
+    (p : PMF Ω) {f : Ω → ℝ} (hf : ∀ x, 0 ≤ f x) :
+    0 ≤ pmfExpectation p f := by
+  rw [← pmfExpectation_const p 0]
+  exact pmfExpectation_mono p hf
 
 /-- Expectation under Mathlib's uniform finite PMF is normalized finite expectation. -/
 theorem pmfExpectation_uniformPMF_eq_expect
@@ -392,7 +443,7 @@ theorem pmfExpectation_coordinateNoisePMF_signValue
   rcases Int.units_eq_one_or x with rfl | rfl <;> norm_num <;> ring
 
 /-- Expectations of coordinatewise products factor under an independent product PMF. -/
-private theorem pmfExpectation_independentProductPMF_prod {ι : Type*} [Fintype ι]
+theorem pmfExpectation_independentProductPMF_prod {ι : Type*} [Fintype ι]
     [DecidableEq ι] {α : ι → Type*} [∀ i, Fintype (α i)]
     (p : ∀ i, PMF (α i))
     (q : ∀ i, α i → ℝ) :

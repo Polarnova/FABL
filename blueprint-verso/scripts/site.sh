@@ -53,22 +53,25 @@ validate_site() {
     | [$blocks[] | select(any(.tags[]; startswith("section-4-")))] as $chapter4
     | [$blocks[] | select(any(.tags[]; startswith("section-5-")))] as $chapter5
     | [$blocks[] | select(any(.tags[]; startswith("section-6-")))] as $chapter6
+    | [$blocks[] | select(any(.tags[]; startswith("section-7-")))] as $chapter7
     | [$blocks[] | .codeData.external.decls[]?] as $decls
     | [.previews[] | select(.targetKind == "leanDecl")] as $leanDecls
     | .graphs[0] as $graph
     | (.vbpInternalSchemaVersion == 3)
-      and (($blocks | length) == 455)
+      and (($blocks | length) == 560)
       and (($chapter1 | length) == 43)
-      and (($chapter2 | length) == 79)
+      and (($chapter2 | length) == 80)
       and (($chapter3 | length) == 64)
       and (($chapter4 | length) == 45)
       and (($chapter5 | length) == 108)
       and (($chapter6 | length) == 116)
+      and (($chapter7 | length) == 104)
       and (all($blocks[];
         ([.tags[]
           | select(startswith("section-1-") or startswith("section-2-")
             or startswith("section-3-") or startswith("section-4-")
-            or startswith("section-5-") or startswith("section-6-"))]
+            or startswith("section-5-") or startswith("section-6-")
+            or startswith("section-7-"))]
           | length) == 1))
       and ((.previews | length) == (($blocks | length) + ($leanDecls | length)))
       and (($leanDecls | length) == ($decls | length))
@@ -81,44 +84,48 @@ validate_site() {
         and .provedStatus == "proved"
         and (.render | has("ok"))))
       and (all($blocks[]; (.tags | length) > 0 and .sourceLocation.ok == true))
-      and (([$blocks[] | select(.tags | index("support"))] | length) == 164)
-      and (([$blocks[] | select((.tags | index("support")) == null)] | length) == 291)
+      and (([$blocks[] | select(.tags | index("support"))] | length) == 202)
+      and (([$blocks[] | select((.tags | index("support")) == null)] | length) == 358)
       and (([$chapter1[] | select(.tags | index("support"))] | length) == 9)
-      and (([$chapter2[] | select(.tags | index("support"))] | length) == 15)
+      and (([$chapter2[] | select(.tags | index("support"))] | length) == 16)
       and (([$chapter3[] | select(.tags | index("support"))] | length) == 21)
       and (([$chapter4[] | select(.tags | index("support"))] | length) == 8)
       and (([$chapter5[] | select(.tags | index("support"))] | length) == 59)
       and (([$chapter6[] | select(.tags | index("support"))] | length) == 52)
+      and (([$chapter7[] | select(.tags | index("support"))] | length) == 37)
       and (([$chapter1[] | .codeData.external.decls | length] | add) == 112)
-      and (([$chapter2[] | .codeData.external.decls | length] | add) == 241)
+      and (([$chapter2[] | .codeData.external.decls | length] | add) == 246)
       and (([$chapter3[] | .codeData.external.decls | length] | add) == 419)
       and (([$chapter4[] | .codeData.external.decls | length] | add) == 360)
       and (([$chapter5[] | .codeData.external.decls | length] | add) == 502)
       and (([$chapter6[] | .codeData.external.decls | length] | add) == 1022)
-      and (([$blocks[] | .statementUses | length] | add) == 1103)
+      and (([$chapter7[] | .codeData.external.decls | length] | add) == 690)
+      and (([$blocks[] | .statementUses | length] | add) == 1302)
       and (([$chapter1[] | .statementUses | length] | add) == 62)
-      and (([$chapter2[] | .statementUses | length] | add) == 185)
+      and (([$chapter2[] | .statementUses | length] | add) == 187)
       and (([$chapter3[] | .statementUses | length] | add) == 172)
       and (([$chapter4[] | .statementUses | length] | add) == 111)
       and (([$chapter5[] | .statementUses | length] | add) == 259)
       and (([$chapter6[] | .statementUses | length] | add) == 314)
+      and (([$chapter7[] | .statementUses | length] | add) == 197)
       and (([$blocks[] | .proofUses | length] | add) == 0)
-      and (([$blocks[] | .uses | length] | add) == 1103)
-      and (([$blocks[] | .usedBy | length] | add) == 1103)
+      and (([$blocks[] | .uses | length] | add) == 1302)
+      and (([$blocks[] | .usedBy | length] | add) == 1302)
       and ((.graphs | length) == 1)
-      and (($graph.nodes | length) == 455)
-      and (([$graph.nodes[].label] | unique | length) == 455)
-      and (([$graph.nodes[].previewKey] | unique | length) == 455)
-      and (($graph.edges | length) == 1103)
+      and (($graph.nodes | length) == 560)
+      and (([$graph.nodes[].label] | unique | length) == 560)
+      and (([$graph.nodes[].previewKey] | unique | length) == 560)
+      and (($graph.edges | length) == 1302)
       and (($graph.groups
         | map({key: .label, value: (.children | length)})
         | from_entries) == {
           "«fabl-chapter-1»": 43,
-          "«fabl-chapter-2»": 79,
+          "«fabl-chapter-2»": 80,
           "«fabl-chapter-3»": 64,
           "«fabl-chapter-4»": 45,
           "«fabl-chapter-5»": 108,
-          "«fabl-chapter-6»": 116
+          "«fabl-chapter-6»": 116,
+          "«fabl-chapter-7»": 104
         })
       and (all($graph.groups[]; .declared == true))
       and (([$graph.nodes[].parent]
@@ -126,11 +133,12 @@ validate_site() {
         | map({key: .[0], value: length})
         | from_entries) == {
           "«fabl-chapter-1»": 43,
-          "«fabl-chapter-2»": 79,
+          "«fabl-chapter-2»": 80,
           "«fabl-chapter-3»": 64,
           "«fabl-chapter-4»": 45,
           "«fabl-chapter-5»": 108,
-          "«fabl-chapter-6»": 116
+          "«fabl-chapter-6»": 116,
+          "«fabl-chapter-7»": 104
         })
       and (([$graph.variants[].key] | sort) == [
         "full",
@@ -140,7 +148,8 @@ validate_site() {
         "parent:«fabl-chapter-3»",
         "parent:«fabl-chapter-4»",
         "parent:«fabl-chapter-5»",
-        "parent:«fabl-chapter-6»"
+        "parent:«fabl-chapter-6»",
+        "parent:«fabl-chapter-7»"
       ])
       and (all($graph.variants[]; .options.direction == "LR"))
       and (all($graph.edges[]; .axes == ["statement"]))

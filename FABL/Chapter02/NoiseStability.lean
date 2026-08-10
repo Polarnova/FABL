@@ -10,6 +10,7 @@ public import FABL.Chapter02.NoiseStability.CorrelatedGaussianLimit
 public import FABL.Chapter02.NoiseStability.GaussianDisagreement
 public import FABL.Chapter02.NoiseStability.NoiseOperator
 public import FABL.Chapter02.NoiseStability.FourierFormulas
+public import FABL.Chapter02.NoiseStability.FourierSquareConvexity
 public import FABL.Chapter02.NoiseStability.StableInfluence
 
 /-!

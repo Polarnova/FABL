@@ -73,6 +73,15 @@ aggregate while proof-bearing implementation files live in the matching director
   `RademacherFirstMoment` uses nonuniform Berry--Esseen, and
   `RegularThresholdNoiseStability` uses Bentkus's convex-set theorem. Do not add a facade,
   compatibility alias, or chapter-wide transitive probability import.
+- Chapter 7 separates finite mathematics from machine-model adapters. `DictatorTesting`,
+  `TestingExercises`, and `TestingAmplification` cover local testing; `PCPP`, `PCPPGaps`,
+  `PCPPConstructions`, `AlgebraicPCPP`, `QuadraticPCPP`, and `QuadraticCircuitReduction` cover
+  PCPP semantics and the circuit construction; `CSP`, `CSPAlgorithms`, `CSPDerandomization`,
+  `CNFReductions`, and `LinearCSPAlgorithms` reuse Mathlib's valued-CSP and finite-probability
+  infrastructure; `HastadTests`, `HastadThreeSat`, and `UniqueGamesReduction` contain the finite
+  Fourier and long-code arguments. `Complexity` is the sole generic CSLib machine/reduction
+  boundary; output-sensitive reductions become ordinary polynomial-time maps only when a genuine
+  polynomial output-length certificate is available.
 
 Implementation splits do not create new book headings. Blueprint associations name the canonical
 production declarations, while stable aggregates preserve predictable imports and navigation.
@@ -128,12 +137,13 @@ asymptotic infrastructure. A truth-table Turing-machine encoding is not an equiv
 it changes a problem on `n` variables into an input of length `2^n`.
 
 The matching CSLib release and `complexitylib` were audited but are not Chapter 3 dependencies.
-Re-audit the then-pinned Mathlib, CSLib, and specialized complexity libraries before formalizing the
-first statement that genuinely quantifies over a machine model, complexity class, or reduction.
-Sections 7.3--7.4 are the first definite trigger because their approximation and hardness results
-use polynomial-time algorithms, NP-hardness, circuits, and reductions. Formalize their finite CSP
-mathematics independently, then connect book-facing hardness statements through one narrow adapter
-to the selected machine and reduction APIs.
+Chapter 7 uses the toolchain-matched CSLib release for single-tape polynomial-time computations and
+defines the narrower Karp and promise-reduction interfaces required by the book; Mathlib's ordinary
+computable many-one relation is not substituted for a polynomial-time reduction. The finite CSP,
+Fourier, and PCPP mathematics remains independent of the machine model. Book-facing complexity
+claims cross that boundary only through an encoded input/output adapter with an actual CSLib
+runtime witness; external NP-hardness results and the Unique Games Conjecture remain statement-only
+and supply no assumptions to the production library.
 
 ### Module-size discipline
 
@@ -259,31 +269,39 @@ strict manifest expectations in `blueprint-verso/scripts/site.sh` in the same ch
 Chapter 1 baseline is 43 nodes (34 primary and 9 support), 112 associated Lean declarations, and 62
 reviewed dependency edges.
 
-The completed Chapter 2 baseline is 79 nodes (64 primary and 15 support), 241 associated Lean
-declarations, and 185 reviewed dependency edges across Sections 2.1--2.5. The aggregate Chapters
-1--2 baseline is 122 nodes, 353 unique declaration associations, and 247 edges.
+The completed Chapter 2 baseline is 80 nodes (64 primary and 16 support), 246 associated Lean
+declarations, and 187 reviewed dependency edges across Sections 2.1--2.5. The aggregate Chapters
+1--2 baseline is 123 nodes, 358 unique declaration associations, and 249 edges.
 
 The completed Chapter 3 baseline is 64 nodes (43 primary and 21 support), 419 associated Lean
 declarations, and 172 reviewed dependency edges across Sections 3.1--3.5. The aggregate Chapters
-1--3 baseline is 186 nodes, 772 declaration associations, and 419 edges.
+1--3 baseline is 187 nodes, 777 declaration associations, and 421 edges.
 
 The Chapter 4 inventory baseline is 45 nodes (37 primary and 8 support), 360 associated Lean
 declarations (Sections 4.1--4.5 production), and 111 reviewed dependency edges across Sections
 4.1--4.5. Mansour's Conjecture and the non-dependency bibliographic note in Remark 4.29 have no Lean
 association and supply no assumptions to the production library. The aggregate Chapters 1--4
-baseline is 231 nodes, 1132 declaration associations, and 530 edges.
+baseline is 232 nodes, 1137 declaration associations, and 532 edges.
 
 The completed Chapter 5 baseline is 108 nodes (49 primary and 59 support), 502 associated Lean
 declarations, and 259 reviewed dependency edges across Sections 5.1--5.6. Open conjectures,
 external results, non-dependency remarks, and results whose proofs the book defers to later chapters
 remain visible statement-only nodes and supply no assumptions to the production library. The
-aggregate Chapters 1--5 baseline is 339 nodes, 1634 declaration associations, and 789 edges.
+aggregate Chapters 1--5 baseline is 340 nodes, 1639 declaration associations, and 791 edges.
 
 The completed Chapter 6 baseline is 116 nodes (64 primary and 52 support), 1022 associated Lean
 declarations, and 314 reviewed dependency edges across Sections 6.1--6.6. Open conjectures,
 external complexity reductions, and non-dependency remarks remain visible statement-only nodes and
-supply no assumptions to the production library. The aggregate Chapters 1--6 baseline is 455
-nodes, 2656 declaration associations, and 1103 edges.
+supply no assumptions to the production library. The aggregate Chapters 1--6 baseline is 456
+nodes, 2661 declaration associations, and 1105 edges.
+
+The Chapter 7 inventory baseline is 104 nodes (67 primary and 37 support), 690 associated Lean
+declarations, and 197 reviewed dependency edges across Sections 7.1--7.5. The finite testing,
+PCPP, CSP, Fourier, long-code, and reduction-correctness arguments are proved. External hardness
+theorems, the Unique Games Conjecture, open-ended exercises, and generic claims whose concrete
+binary codec or CSLib machine remains an explicit caller-supplied witness are marked statement-only
+or `fidelity-partial-*`; none supplies an assumption to the production library. The aggregate
+Chapters 1--7 baseline is 560 nodes, 3351 unique declaration associations, and 1302 edges.
 
 Include every inventoried chapter in `Blueprint.lean` and `Book.lean` throughout its active proof
 phase so the official diagram exposes unfinished nodes and their formalization status. Keep the
@@ -377,7 +395,7 @@ part of the verified library.
 
 ## Release and dependency maintenance
 
-- FABL follows pre-1.0 semantic versioning. The current public release is `v0.5.6`.
+- FABL follows pre-1.0 semantic versioning. The current public release is `v0.6.0`.
 - Release tags and their GitHub assets are immutable. Downstream repositories pin an exact release
   tag and may automate upgrades only through their complete checked build.
 - `.github/workflows/release.yml` validates the tag against `lakefile.toml`, builds and audits FABL

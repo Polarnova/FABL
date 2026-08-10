@@ -31,28 +31,6 @@ def signPairFamilyLeft (ω : Fin n → Sign × Sign) : {−1,1}^[n] :=
 def signPairFamilyRight (ω : Fin n → Sign × Sign) : {−1,1}^[n] :=
   fun i ↦ (ω i).2
 
-private theorem pmfExpectation_independentProductPMF_prod'
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {α : ι → Type*} [∀ i, Fintype (α i)]
-    (p : ∀ i, PMF (α i))
-    (q : ∀ i, α i → ℝ) :
-    pmfExpectation (independentProductPMF p) (fun x ↦ ∏ i, q i (x i)) =
-      ∏ i, pmfExpectation (p i) (q i) := by
-  classical
-  unfold pmfExpectation
-  simp_rw [independentProductPMF_apply, ENNReal.toReal_prod, ← Finset.prod_mul_distrib]
-  exact (Fintype.prod_sum fun i y ↦ (p i y).toReal * q i y).symm
-
-private theorem pmfExpectation_sum'
-    {Ω ι : Type*} [Fintype Ω] [Fintype ι]
-    (p : PMF Ω) (g : ι → Ω → ℝ) :
-    pmfExpectation p (fun x ↦ ∑ i, g i x) =
-      ∑ i, pmfExpectation p (g i) := by
-  classical
-  unfold pmfExpectation
-  simp_rw [Finset.mul_sum]
-  rw [Finset.sum_comm]
-
 private theorem independentSignPair_monomial_right_expectation
     (p : Fin n → PMF (Sign × Sign))
     (ρ : Fin n → ℝ)
@@ -86,7 +64,7 @@ private theorem independentSignPair_monomial_right_expectation
         (fun ω ↦ ∏ j, q j (ω j)) by
       funext ω
       exact hpointwise ω]
-  rw [pmfExpectation_independentProductPMF_prod']
+  rw [pmfExpectation_independentProductPMF_prod]
   have hq (j : Fin n) :
       pmfExpectation (p j) (q j) =
         if j ∈ S then
@@ -165,7 +143,7 @@ theorem pmfExpectation_apply_left_mul_right_eq_fourierCoeff_mul_correlation
       apply Finset.sum_congr rfl
       intro S _
       ring]
-  rw [pmfExpectation_sum']
+  rw [pmfExpectation_sum]
   simp_rw [pmfExpectation_const_mul]
   simp_rw [independentSignPair_monomial_right_expectation p ρ ha hb hab]
   simp
