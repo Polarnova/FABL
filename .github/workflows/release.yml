@@ -221,6 +221,7 @@ jobs:
             "$consumer_dir"
           lake --quiet --no-build -d="$consumer_dir" build \
             @ProbabilityApproximation/ProbabilityApproximation
+          lake -d="$consumer_dir" build @cslib/Cslib
           lake -d="$consumer_dir" build @FABL:release
           "$consumer_dir/.lake/packages/FABL/scripts/verify_release.sh" "$consumer_dir"
           lake --quiet --no-build -d="$consumer_dir" build @FABL/FABL
