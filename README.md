@@ -9,7 +9,7 @@ normalizations, and hypotheses of the original statements.
 
 ## Status
 
-Chapters 1--7 are complete. The Blueprint includes open conjectures and non-dependency remarks as
+Chapters 1--9 are complete. The Blueprint includes open conjectures and non-dependency remarks as
 statement nodes. Every associated Lean declaration is proved and kernel-checked.
 
 | Chapter | Subject | Book items | Lean declarations | Dependency edges |
@@ -21,7 +21,9 @@ statement nodes. Every associated Lean declaration is proved and kernel-checked.
 | 5 | Majority and threshold functions | 108 | 502 | 259 |
 | 6 | Pseudorandomness and F₂-polynomials | 116 | 1022 | 314 |
 | 7 | Property testing, PCPs, CSPs, and hardness | 104 | 690 | 197 |
-| **Total** |  | **560** | **3351** | **1302** |
+| 8 | Generalized domains and decision trees | 129 | 883 | 198 |
+| 9 | Hypercontractivity, KKL, and Friedgut's theorem | 101 | 1101 | 159 |
+| **Total** |  | **790** | **5335** | **1659** |
 
 The project aims to formalize the complete book. Book-item totals count complete inventory nodes;
 declaration totals count their compiled Lean associations. Open or external statement-only nodes
@@ -32,14 +34,14 @@ Chapter 5 uses the latest release of
 
 ## Using FABL
 
-The current release is `v0.6.0`, built with Lean, Mathlib, and CSLib `v4.32.0`. Downstream projects
+The current release is `v0.6.5`, built with Lean, Mathlib, and CSLib `v4.32.0`. Downstream projects
 should pin the release tag:
 
 ```toml
 [[require]]
 name = "FABL"
 git = "https://github.com/Polarnova/FABL.git"
-rev = "v0.6.0"
+rev = "v0.6.5"
 ```
 
 On Linux x86-64 and macOS arm64, require the matching precompiled dependency archives explicitly:

@@ -3,7 +3,7 @@
 ## Mission and sources of truth
 
 FABL formalizes the May 2021 arXiv edition of Ryan O'Donnell's *Analysis of Boolean Functions* in
-Lean 4 and Mathlib. Chapters 1--6 are complete. Open conjectures and non-dependency remarks are
+Lean 4 and Mathlib. Chapters 1--9 are complete. Open conjectures and non-dependency remarks are
 represented honestly as statement-only Blueprint nodes rather than placeholder Lean declarations;
 neither supplies an assumption to the production library. The project objective is complete
 coverage of every chapter.
@@ -82,6 +82,25 @@ aggregate while proof-bearing implementation files live in the matching director
   Fourier and long-code arguments. `Complexity` is the sole generic CSLib machine/reduction
   boundary; output-sensitive reductions become ordinary polynomial-time maps only when a genuine
   polynomial output-length certificate is available.
+- Chapter 8 uses `ProductFourierBases`, `GeneralizedFourierFormulas`,
+  `GeneralizedNoiseExtensions`, `OrthogonalDecomposition`, `ProductLpInequalities`, and
+  `VectorValuedFourier` for finite product Fourier analysis; `BiasedAnalysis`,
+  `BiasedThresholdPhenomena`, `BiasedThresholdComplements`, `ProductLTFNoise`,
+  `ProductLTFNoiseCorrection`, `ComposedMajorityInfluence`, and `GraphPropertyExamples` for biased
+  analysis and threshold phenomena; `AbelianGroups` for finite harmonic analysis; and
+  `RandomizedDecisionTreeComplexity`, `DecisionTreeInequalities`, `DecisionTreeSymmetrization`,
+  `DecisionTreeExercises`, `RecursiveMajorityDecisionTrees`, and `RecursiveNANDComposition` for
+  deterministic, randomized, and average decision-tree results.
+- Chapter 9 uses `Reasonableness`, `ContinuousReasonableness`, and
+  `ReasonableProductPolynomials` for reasonable random variables; `OneBitHypercontractivity`,
+  `ProductHypercontractivity`, `HypercontractiveApplications`, and the exercise modules for the
+  hypercontractive inequalities; `SmallSetExpansion`, `StableHypercubeExplicit`, and
+  `GaussianQuadrantAsymptotics` for expansion and Gaussian sharpness; `Friedgut`,
+  `ImprovedFriedgut`, `FriedgutNecessity`, `KKLBribery`, `ImprovedKKL`, and the large-coefficient
+  modules for KKL and junta consequences; `LearningConsequences` and
+  `LearningConsequencesResources` for the target-independent learners and their fixed-power
+  bounds; and `MatchingMomentCombinatorics`, `HypercontractiveMomentSharpness`, and
+  `MatchingAsymptotics` for the final moment and matching exercises.
 
 Implementation splits do not create new book headings. Blueprint associations name the canonical
 production declarations, while stable aggregates preserve predictable imports and navigation.
@@ -303,6 +322,24 @@ binary codec or CSLib machine remains an explicit caller-supplied witness are ma
 or `fidelity-partial-*`; none supplies an assumption to the production library. The aggregate
 Chapters 1--7 baseline is 560 nodes, 3351 unique declaration associations, and 1302 edges.
 
+The completed Chapter 8 baseline is 129 nodes (83 primary and 46 support), 883 associated Lean
+declarations, and 198 reviewed dependency edges across Sections 8.1--8.7. Random-graph threshold
+results, the Aaronson--Ambainis and Yao conjectures, the optimal recursive-majority order, and the
+external Midrijānis degree--depth result remain honest statement-only or partial-external nodes and
+supply no assumptions to the production library. Printed false formulas in Exercises 8.26, 8.31,
+8.34, and 8.40 are paired with proved corrections or counterexamples. The aggregate Chapters 1--8
+baseline is 689 nodes, 4234 unique declaration associations, and 1500 edges.
+
+The completed Chapter 9 baseline is 101 nodes (53 primary and 48 support), 1101 associated Lean
+declarations, and 159 reviewed dependency edges across Sections 9.1--9.7. The full
+Hypercontractivity Theorem and Proposition 9.15 retain their book-deferred Chapter 10 proof nodes;
+open questions and external comparison notes remain statement-only. The chapter records proved
+corrections for the zero-variable edge case, the matching multiplicity in Exercise 9.37(b), the
+ordered/unordered matching count in Exercise 9.38(c), and the lower half of the printed
+critical-Tribes `Θ` claim that the critical rounding does not supply in Exercise 9.25(g); none is
+replaced by an assumption. The aggregate
+Chapters 1--9 baseline is 790 nodes, 5335 unique declaration associations, and 1659 edges.
+
 Include every inventoried chapter in `Blueprint.lean` and `Book.lean` throughout its active proof
 phase so the official diagram exposes unfinished nodes and their formalization status. Keep the
 section and aggregate sources buildable, and update the manifest expectations to cover the complete
@@ -395,7 +432,7 @@ part of the verified library.
 
 ## Release and dependency maintenance
 
-- FABL follows pre-1.0 semantic versioning. The current public release is `v0.6.0`.
+- FABL follows pre-1.0 semantic versioning. The current public release is `v0.6.5`.
 - Release tags and their GitHub assets are immutable. Downstream repositories pin an exact release
   tag and may automate upgrades only through their complete checked build.
 - `.github/workflows/release.yml` validates the tag against `lakefile.toml`, builds and audits FABL

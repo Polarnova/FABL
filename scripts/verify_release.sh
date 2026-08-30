@@ -65,7 +65,9 @@ test "sha256:$(sha256 "$archive_path")" = "$expected_digest"
 for module in \
   FABL.olean \
   FABL/Chapter01/CubeCardinality.olean \
-  FABL/Chapter06/F₂Polynomials/ANF.olean
+  FABL/Chapter06/F₂Polynomials/ANF.olean \
+  FABL/Chapter08/ProductFourierBases.olean \
+  FABL/Chapter09/Reasonableness.olean
 do
   tar -tzf "$archive_path" "./lib/lean/$module" >/dev/null
   extracted_module="$package/.lake/build/lib/lean/$module"

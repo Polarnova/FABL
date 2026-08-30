@@ -213,6 +213,8 @@ jobs:
             '' \
             '#check FABL.card_f₂Cube' \
             '#check FABL.functionAlgebraicDegree' \
+            '#check FABL.FiniteFourierBasis.productBasis' \
+            '#check FABL.bonamiLemma_fourthMoment' \
             > "$consumer_dir/FABLReleaseConsumer.lean"
           lake -d="$consumer_dir" update
           lake -d="$consumer_dir" exe cache get

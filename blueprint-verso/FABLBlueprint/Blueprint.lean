@@ -14,6 +14,8 @@ import FABLBlueprint.Chapter04
 import FABLBlueprint.Chapter05
 import FABLBlueprint.Chapter06
 import FABLBlueprint.Chapter07
+import FABLBlueprint.Chapter08
+import FABLBlueprint.Chapter09
 
 open Verso.Genre
 open Verso.Genre.Manual
@@ -58,6 +60,14 @@ Chapter 6: Pseudorandomness and F₂-polynomials
 Chapter 7: Property testing, PCPPs, and CSPs
 :::
 
+:::group "fabl-chapter-8"
+Chapter 8: Generalized domains
+:::
+
+:::group "fabl-chapter-9"
+Chapter 9: Basics of hypercontractivity
+:::
+
 {include 0 FABLBlueprint.Chapter01}
 {include 0 FABLBlueprint.Chapter02}
 {include 0 FABLBlueprint.Chapter03}
@@ -65,5 +75,7 @@ Chapter 7: Property testing, PCPPs, and CSPs
 {include 0 FABLBlueprint.Chapter05}
 {include 0 FABLBlueprint.Chapter06}
 {include 0 FABLBlueprint.Chapter07}
+{include 0 FABLBlueprint.Chapter08}
+{include 0 FABLBlueprint.Chapter09}
 
 {blueprint_graph (direction := LR) (preview := hover) (previewPlacement := anchored)}

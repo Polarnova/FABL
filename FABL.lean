@@ -10,11 +10,13 @@ import FABL.Chapter04
 import FABL.Chapter05
 import FABL.Chapter06
 import FABL.Chapter07
+import FABL.Chapter08
+import FABL.Chapter09
 
 /-!
 # FABL
 
-Book coverage: Chapters 1--7.
+Book coverage: Chapters 1--9.
 
 The public import surface for the formalization of Ryan O'Donnell's
 *Analysis of Boolean Functions*.

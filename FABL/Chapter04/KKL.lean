@@ -633,8 +633,9 @@ theorem three_mul_variance_mul_rpow_le_totalStableInfluence_one_third
       intro S _
       by_cases hS : S = ∅ <;> simp [hS]
 
-/-- O'Donnell, Theorem 9.24 (Edge-KKL), in the book's `K = I[f] / Var[f]`
-normalization. -/
+/-- O'Donnell's unnumbered KKL Edge-Isoperimetric Theorem, in the book's
+`K = I[f] / Var[f]` normalization.  Theorem 9.24 is the separate one-sided
+anticoncentration result. -/
 theorem edgeKKL (f : BooleanFunction n) (hvar : 0 < variance f.toReal) :
     9 * Real.rpow 9 (-(totalInfluence f.toReal / variance f.toReal)) /
         (totalInfluence f.toReal / variance f.toReal) ^ 2 ≤

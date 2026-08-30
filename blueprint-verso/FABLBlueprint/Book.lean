@@ -13,6 +13,8 @@ import FABLBlueprint.Chapter04
 import FABLBlueprint.Chapter05
 import FABLBlueprint.Chapter06
 import FABLBlueprint.Chapter07
+import FABLBlueprint.Chapter08
+import FABLBlueprint.Chapter09
 
 open Verso.Genre
 open Verso.Genre.Manual
@@ -33,3 +35,5 @@ and uses its ordering and notation.
 {include 0 FABLBlueprint.Chapter05}
 {include 0 FABLBlueprint.Chapter06}
 {include 0 FABLBlueprint.Chapter07}
+{include 0 FABLBlueprint.Chapter08}
+{include 0 FABLBlueprint.Chapter09}

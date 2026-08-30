@@ -54,11 +54,13 @@ validate_site() {
     | [$blocks[] | select(any(.tags[]; startswith("section-5-")))] as $chapter5
     | [$blocks[] | select(any(.tags[]; startswith("section-6-")))] as $chapter6
     | [$blocks[] | select(any(.tags[]; startswith("section-7-")))] as $chapter7
+    | [$blocks[] | select(any(.tags[]; startswith("section-8-")))] as $chapter8
+    | [$blocks[] | select(any(.tags[]; startswith("section-9-")))] as $chapter9
     | [$blocks[] | .codeData.external.decls[]?] as $decls
     | [.previews[] | select(.targetKind == "leanDecl")] as $leanDecls
     | .graphs[0] as $graph
     | (.vbpInternalSchemaVersion == 3)
-      and (($blocks | length) == 560)
+      and (($blocks | length) == 790)
       and (($chapter1 | length) == 43)
       and (($chapter2 | length) == 80)
       and (($chapter3 | length) == 64)
@@ -66,12 +68,15 @@ validate_site() {
       and (($chapter5 | length) == 108)
       and (($chapter6 | length) == 116)
       and (($chapter7 | length) == 104)
+      and (($chapter8 | length) == 129)
+      and (($chapter9 | length) == 101)
       and (all($blocks[];
         ([.tags[]
           | select(startswith("section-1-") or startswith("section-2-")
             or startswith("section-3-") or startswith("section-4-")
             or startswith("section-5-") or startswith("section-6-")
-            or startswith("section-7-"))]
+            or startswith("section-7-") or startswith("section-8-")
+            or startswith("section-9-"))]
           | length) == 1))
       and ((.previews | length) == (($blocks | length) + ($leanDecls | length)))
       and (($leanDecls | length) == ($decls | length))
@@ -84,8 +89,8 @@ validate_site() {
         and .provedStatus == "proved"
         and (.render | has("ok"))))
       and (all($blocks[]; (.tags | length) > 0 and .sourceLocation.ok == true))
-      and (([$blocks[] | select(.tags | index("support"))] | length) == 202)
-      and (([$blocks[] | select((.tags | index("support")) == null)] | length) == 358)
+      and (([$blocks[] | select(.tags | index("support"))] | length) == 296)
+      and (([$blocks[] | select((.tags | index("support")) == null)] | length) == 494)
       and (([$chapter1[] | select(.tags | index("support"))] | length) == 9)
       and (([$chapter2[] | select(.tags | index("support"))] | length) == 16)
       and (([$chapter3[] | select(.tags | index("support"))] | length) == 21)
@@ -93,6 +98,8 @@ validate_site() {
       and (([$chapter5[] | select(.tags | index("support"))] | length) == 59)
       and (([$chapter6[] | select(.tags | index("support"))] | length) == 52)
       and (([$chapter7[] | select(.tags | index("support"))] | length) == 37)
+      and (([$chapter8[] | select(.tags | index("support"))] | length) == 46)
+      and (([$chapter9[] | select(.tags | index("support"))] | length) == 48)
       and (([$chapter1[] | .codeData.external.decls | length] | add) == 112)
       and (([$chapter2[] | .codeData.external.decls | length] | add) == 246)
       and (([$chapter3[] | .codeData.external.decls | length] | add) == 419)
@@ -100,7 +107,9 @@ validate_site() {
       and (([$chapter5[] | .codeData.external.decls | length] | add) == 502)
       and (([$chapter6[] | .codeData.external.decls | length] | add) == 1022)
       and (([$chapter7[] | .codeData.external.decls | length] | add) == 690)
-      and (([$blocks[] | .statementUses | length] | add) == 1302)
+      and (([$chapter8[] | .codeData.external.decls | length] | add) == 883)
+      and (([$chapter9[] | .codeData.external.decls | length] | add) == 1101)
+      and (([$blocks[] | .statementUses | length] | add) == 1659)
       and (([$chapter1[] | .statementUses | length] | add) == 62)
       and (([$chapter2[] | .statementUses | length] | add) == 187)
       and (([$chapter3[] | .statementUses | length] | add) == 172)
@@ -108,14 +117,16 @@ validate_site() {
       and (([$chapter5[] | .statementUses | length] | add) == 259)
       and (([$chapter6[] | .statementUses | length] | add) == 314)
       and (([$chapter7[] | .statementUses | length] | add) == 197)
+      and (([$chapter8[] | .statementUses | length] | add) == 198)
+      and (([$chapter9[] | .statementUses | length] | add) == 159)
       and (([$blocks[] | .proofUses | length] | add) == 0)
-      and (([$blocks[] | .uses | length] | add) == 1302)
-      and (([$blocks[] | .usedBy | length] | add) == 1302)
+      and (([$blocks[] | .uses | length] | add) == 1659)
+      and (([$blocks[] | .usedBy | length] | add) == 1659)
       and ((.graphs | length) == 1)
-      and (($graph.nodes | length) == 560)
-      and (([$graph.nodes[].label] | unique | length) == 560)
-      and (([$graph.nodes[].previewKey] | unique | length) == 560)
-      and (($graph.edges | length) == 1302)
+      and (($graph.nodes | length) == 790)
+      and (([$graph.nodes[].label] | unique | length) == 790)
+      and (([$graph.nodes[].previewKey] | unique | length) == 790)
+      and (($graph.edges | length) == 1659)
       and (($graph.groups
         | map({key: .label, value: (.children | length)})
         | from_entries) == {
@@ -125,7 +136,9 @@ validate_site() {
           "«fabl-chapter-4»": 45,
           "«fabl-chapter-5»": 108,
           "«fabl-chapter-6»": 116,
-          "«fabl-chapter-7»": 104
+          "«fabl-chapter-7»": 104,
+          "«fabl-chapter-8»": 129,
+          "«fabl-chapter-9»": 101
         })
       and (all($graph.groups[]; .declared == true))
       and (([$graph.nodes[].parent]
@@ -138,7 +151,9 @@ validate_site() {
           "«fabl-chapter-4»": 45,
           "«fabl-chapter-5»": 108,
           "«fabl-chapter-6»": 116,
-          "«fabl-chapter-7»": 104
+          "«fabl-chapter-7»": 104,
+          "«fabl-chapter-8»": 129,
+          "«fabl-chapter-9»": 101
         })
       and (([$graph.variants[].key] | sort) == [
         "full",
@@ -149,7 +164,9 @@ validate_site() {
         "parent:«fabl-chapter-4»",
         "parent:«fabl-chapter-5»",
         "parent:«fabl-chapter-6»",
-        "parent:«fabl-chapter-7»"
+        "parent:«fabl-chapter-7»",
+        "parent:«fabl-chapter-8»",
+        "parent:«fabl-chapter-9»"
       ])
       and (all($graph.variants[]; .options.direction == "LR"))
       and (all($graph.edges[]; .axes == ["statement"]))
