@@ -79,9 +79,17 @@ theorem FiniteDecisionTree.exists_majorityThree_querySkeleton
       exfalso
       have hplus := congrFun hT (fun _ ↦ (1 : Sign))
       have hminus := congrFun hT (fun _ ↦ (-1 : Sign))
-      simp [FiniteDecisionTree.eval, majority, thresholdSign, signValue] at hplus hminus
-      norm_num at hplus hminus
-      exact (show (1 : Sign) ≠ -1 by decide) (hplus.symm.trans hminus)
+      have hplus' : value = 1 := by
+        calc
+          value = majority 3 (fun _ ↦ (1 : Sign)) := hplus
+          _ = 1 := by
+            norm_num [majority, thresholdSign, signValue, Fin.sum_univ_three]
+      have hminus' : value = -1 := by
+        calc
+          value = majority 3 (fun _ ↦ (-1 : Sign)) := hminus
+          _ = -1 := by
+            norm_num [majority, thresholdSign, signValue, Fin.sum_univ_three]
+      exact (show (1 : Sign) ≠ -1 by decide) (hplus'.symm.trans hminus')
   | @query _ i hi child =>
       refine ⟨i, hi, child, rfl, ?_⟩
       intro a
@@ -1019,7 +1027,8 @@ theorem recursiveMajorityThreeRandomizedTree_inputCost_succ
           (recursiveMajorityThreeRandomizedTree d).inputCost (recursiveInputBlock x 2) +
           if recursiveMajority 3 d (recursiveInputBlock x 1) =
               recursiveMajority 3 d (recursiveInputBlock x 2) then 0
-          else (recursiveMajorityThreeRandomizedTree d).inputCost (recursiveInputBlock x 0))) / 3 := by
+          else (recursiveMajorityThreeRandomizedTree d).inputCost
+            (recursiveInputBlock x 0))) / 3 := by
   have hinputCost (y : SignCube (3 ^ d)) :
       (recursiveMajorityThreeRandomizedTree d).inputCost y =
         pmfExpectation (recursiveMajorityThreeSeedLaw d)
@@ -1395,21 +1404,6 @@ def majorityThreeCyclicTree (seed : Fin 3) :
     (majorityThreeCyclicThird_ne_first seed)
     (majorityThreeCyclicThird_ne_second seed)
 
-theorem majorityThreeCyclicTree_computes (seed : Fin 3) :
-    (majorityThreeCyclicTree seed).Computes (majority 3) := by
-  fin_cases seed <;>
-    simp [majorityThreeCyclicTree, majorityThreeCyclicFirst,
-      majorityThreeCyclicSecond, majorityThreeCyclicThird,
-      majorityThreePairTree, FiniteDecisionTree.eval,
-      FiniteDecisionTree.computes_iff] <;>
-    intro x <;>
-    rcases Int.units_eq_one_or (x 0) with h0 | h0 <;>
-      rcases Int.units_eq_one_or (x 1) with h1 | h1 <;>
-        rcases Int.units_eq_one_or (x 2) with h2 | h2 <;>
-          simp [majority, thresholdSign, signValue, h0, h1, h2,
-            Fin.sum_univ_three, FiniteDecisionTree.eval]
-  all_goals norm_num
-
 @[simp] theorem eval_majorityThreeCyclicTree
     (seed : Fin 3) (x : SignCube 3) :
     (majorityThreeCyclicTree seed).eval x =
@@ -1423,6 +1417,18 @@ theorem majorityThreeCyclicTree_computes (seed : Fin 3) :
       majorityThreePairTree, majorityThreePairValue,
       FiniteDecisionTree.eval]
   all_goals split_ifs <;> simp_all [FiniteDecisionTree.eval]
+
+theorem majorityThreeCyclicTree_computes (seed : Fin 3) :
+    (majorityThreeCyclicTree seed).Computes (majority 3) := by
+  rw [FiniteDecisionTree.computes_iff]
+  intro x
+  rw [eval_majorityThreeCyclicTree]
+  exact majorityThreePairValue_permutation
+    (majorityThreeCyclicFirst seed) (majorityThreeCyclicSecond seed)
+    (majorityThreeCyclicThird seed)
+    (majorityThreeCyclicSecond_ne_first seed).symm
+    (majorityThreeCyclicThird_ne_first seed).symm
+    (majorityThreeCyclicThird_ne_second seed).symm x
 
 /-- Finish a `Maj₃` gate after the first cyclicly selected child is already known. -/
 def majorityThreeCyclicCompletionTree (seed : Fin 3) (known : Sign) :
@@ -2056,22 +2062,23 @@ theorem queryCount_depthTwoInterleavedTreeBySeed
 def depthTwoInterleavedModelCostSum (x : SignCube 9) : ℕ :=
   ∑ seed : DepthTwoInterleavedSeed, depthTwoInterleavedModelCost seed x
 
-section
-
-set_option maxRecDepth 10000
-set_option maxHeartbeats 800000
-
-/-- The finite cost-table bound on inputs whose first coordinate is positive. -/
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 800000 in
+-- Kernel reduction checks half of the finite `2^9` input table for all eighty-one seeds.
+/-- The finite cost-table bound on inputs whose first coordinate is positive.  The finite
+decision procedure is scoped to a larger local heartbeat budget. -/
 theorem depthTwoInterleavedModelCostSum_le_of_first_eq_one :
     ∀ x : SignCube 9, x 0 = 1 → depthTwoInterleavedModelCostSum x ≤ 571 := by
   decide
 
-/-- The finite cost-table bound on inputs whose first coordinate is negative. -/
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 800000 in
+-- Kernel reduction checks the complementary half of the same finite cost table.
+/-- The finite cost-table bound on inputs whose first coordinate is negative.  The finite
+decision procedure is scoped to a larger local heartbeat budget. -/
 theorem depthTwoInterleavedModelCostSum_le_of_first_eq_neg_one :
     ∀ x : SignCube 9, x 0 = -1 → depthTwoInterleavedModelCostSum x ≤ 571 := by
   decide
-
-end
 
 
 /-- The finite height-two cost table is pointwise bounded by `571` queries over its
@@ -2116,10 +2123,7 @@ theorem depthTwoInterleavedRandomizedTree_worstCaseCost_le :
   intro x _
   exact depthTwoInterleavedRandomizedTree_inputCost_le x
 
-section
-
-set_option maxRecDepth 10000
-
+set_option maxRecDepth 10000 in
 /-- The explicit interleaved tree witnesses the height-two bound `RDT ≤ 571/81`. -/
 theorem randomizedDecisionTreeComplexity_recursiveMajority_three_two_le :
     RandomizedDecisionTree.complexity (recursiveMajority 3 2) ≤ (571 : ℝ) / 81 := by
@@ -2136,8 +2140,6 @@ theorem randomizedDecisionTreeComplexity_recursiveMajority_three_two_le :
       · exact ⟨depthTwoInterleavedRandomizedTree, rfl⟩
     _ ≤ (571 : ℝ) / 81 :=
       depthTwoInterleavedRandomizedTree_worstCaseCost_le
-
-end
 
 theorem five_seventy_one_div_eighty_one_lt_recursiveMajorityRandomizedCostBound_two :
     (571 : ℝ) / 81 < recursiveMajorityRandomizedCostBound 2 := by

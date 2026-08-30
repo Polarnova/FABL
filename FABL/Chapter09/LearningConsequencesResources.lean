@@ -31,9 +31,6 @@ variable {n : ℕ}
 
 section
 
-set_option maxRecDepth 10000
-set_option maxHeartbeats 2000000
-
 /-- A finite, exact version of the regime `ε` fixed and `t ≤ C sqrt(log n)`.  The harmless
 `+1`s totalize small dimensions; `C` and `Q` are fixed across a concept class. -/
 structure LearningConsequencesSubsqrtRegime
@@ -145,6 +142,9 @@ theorem sqrt_add_one_sq_le_two_mul_add_one (L : ℕ) :
       (two_mul_le_add_sq (Nat.sqrt L) (1 : ℕ))
   nlinarith
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+-- The rational threshold normalization expands several nested powers and ceilings.
 /-- Analytic ratio underlying the coordinate cap, bounded by a fixed binary exponential. -/
 theorem learningConsequencesCoordinateRatio_le_two_pow
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -243,6 +243,9 @@ theorem learningConsequencesCoordinateRatio_le_two_pow
         ring
   exact hratio.trans (by exact_mod_cast hNat)
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+-- This combines the preceding exponential estimate with a large finite ceiling expression.
 /-- The coordinate cap plus one is bounded by a fixed exponential in the square-root log scale. -/
 theorem learningConsequencesCoordinateCap_add_one_le_two_pow
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -279,6 +282,9 @@ theorem learningConsequencesCoordinateCap_add_one_le_two_pow
     _ = 2 ^ (e + 1) := by rw [pow_succ]; ring
     _ ≤ 2 ^ (B * s) := Nat.pow_le_pow_right (by norm_num) hexponent
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 2000000 in
+-- Expanding the complete low-degree family bound requires deep power normalization.
 /-- Exercise 9.21(a)'s small Fourier family is genuinely polynomial in `n` throughout the
 fixed-accuracy subsquare-root-influence regime. -/
 theorem learningConsequencesFamilyBound_le_fixed_power
@@ -352,9 +358,6 @@ theorem learningConsequencesFamilyBound_le_fixed_power
 end
 
 section
-
-set_option maxRecDepth 10000
-set_option maxHeartbeats 4000000
 
 /-- Multiplicative constant in the fixed-power family bound. -/
 def learningConsequencesFamilyConstant (C Q : ℕ) : ℕ :=
@@ -445,6 +448,9 @@ theorem kmResourceExpression_le_fixed_power
       rw [show 8 * E + dimensionPower = dimensionPower + E * 8 by ring, pow_add]
       ring
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+-- Specializing the generic KM resource polynomial produces a large cast-normalization term.
 /-- Exercise 9.21(a): the public KM query expression is bounded by a fixed power.  Together with
 `boundedInfluenceQueryLearningProgram_queries_le`, this is a pathwise polynomial certificate. -/
 theorem boundedInfluenceQueryBudget_le_fixed_power
@@ -457,16 +463,17 @@ theorem boundedInfluenceQueryBudget_le_fixed_power
         (n + 1) ^ learningConsequencesQueryExponent C Q : ℕ) : ℚ) := by
   have hM := learningConsequencesFamilyBound_add_one_le_fixed_power hregime
   have hinv := one_div_accuracy_pow_le hregime 10
-  change 2 ^ 40 * (n + 1) ^ 2 *
-      (learningConsequencesFamilyBound t ε + 1) ^ 8 / ε.1 ^ 10 ≤
-    ((2 ^ 40 * (learningConsequencesFamilyConstant C Q + 1) ^ 8 *
-      (Q + 1) ^ 10 : ℕ) : ℚ) *
-      (n + 1) ^ (8 * learningConsequencesFamilyExponent C Q + 2)
-  exact kmResourceExpression_le_fixed_power 2 (2 ^ 40)
+  have hbound := kmResourceExpression_le_fixed_power (2 ^ 40) 2
     (learningConsequencesFamilyBound t ε)
     (learningConsequencesFamilyConstant C Q)
     (learningConsequencesFamilyExponent C Q) (Q + 1) ε.1 ε.2.1 hM hinv
+  simpa only [learningConsequencesQueryConstant,
+    learningConsequencesQueryExponent, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using hbound
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+-- As above, this specialization needs a finite local budget for elaborating the power identity.
 /-- Exercise 9.21(a): the public KM charged-work expression is bounded by a fixed power. -/
 theorem boundedInfluenceWorkBudget_le_fixed_power
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -478,22 +485,17 @@ theorem boundedInfluenceWorkBudget_le_fixed_power
         (n + 1) ^ learningConsequencesWorkExponent C Q : ℕ) : ℚ) := by
   have hM := learningConsequencesFamilyBound_add_one_le_fixed_power hregime
   have hinv := one_div_accuracy_pow_le hregime 10
-  change 2 ^ 42 * (n + 1) ^ 3 *
-      (learningConsequencesFamilyBound t ε + 1) ^ 8 / ε.1 ^ 10 ≤
-    ((2 ^ 42 * (learningConsequencesFamilyConstant C Q + 1) ^ 8 *
-      (Q + 1) ^ 10 : ℕ) : ℚ) *
-      (n + 1) ^ (8 * learningConsequencesFamilyExponent C Q + 3)
-  exact kmResourceExpression_le_fixed_power 3 (2 ^ 42)
+  have hbound := kmResourceExpression_le_fixed_power (2 ^ 42) 3
     (learningConsequencesFamilyBound t ε)
     (learningConsequencesFamilyConstant C Q)
     (learningConsequencesFamilyExponent C Q) (Q + 1) ε.1 ε.2.1 hM hinv
+  simpa only [learningConsequencesWorkConstant,
+    learningConsequencesWorkExponent, Nat.cast_mul, Nat.cast_pow,
+    Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using hbound
 
 end
 
 section
-
-set_option maxRecDepth 10000
-set_option maxHeartbeats 6000000
 
 /-! ### Fixed-power sample bounds -/
 
@@ -566,6 +568,9 @@ theorem cubicSampleExpression_le_fixed_power
       rw [mul_pow, ← pow_mul]
       ring
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 6000000 in
+-- The scheduler cast bound and cubic fixed-power compression normalize a large rational term.
 /-- In the subsquare-root regime the dynamically scheduled second-stage row count is bounded by
 a fixed power of `n+1`. -/
 theorem boundedFamilySampleCount_le_fixed_power
@@ -588,24 +593,28 @@ theorem boundedFamilySampleCount_le_fixed_power
     (learningConsequencesFamilyExponent C Q) (Q + 1) ε.1 ε.2.1
     hM hinv
   have hbound := hscheduler.trans hexpression
-  change (boundedFamilySampleCount ε M
-      (learningConsequencesFamilyBound_pos t ε) : ℚ) ≤
-    ((learningConsequencesSecondStageSampleConstant C Q *
-      (n + 1) ^ learningConsequencesSecondStageSampleExponent C Q : ℕ) : ℚ) at hbound
-  exact_mod_cast hbound
+  have hbound' :
+      (boundedFamilySampleCount ε M
+        (learningConsequencesFamilyBound_pos t ε) : ℚ) ≤
+      ((learningConsequencesSecondStageSampleConstant C Q *
+        (n + 1) ^ learningConsequencesSecondStageSampleExponent C Q : ℕ) : ℚ) := by
+    simpa only [learningConsequencesSecondStageSampleConstant,
+      learningConsequencesSecondStageSampleExponent, Nat.cast_mul,
+      Nat.cast_pow, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] using hbound
+  exact_mod_cast hbound'
 
 end
 
 section
-
-set_option maxRecDepth 10000
-set_option maxHeartbeats 10000000
 
 /-- Exponent coefficient controlling the singleton-discovery scheduler. -/
 def learningConsequencesSingletonExponentCoefficient (C Q : ℕ) : ℕ :=
   (8 * (C + 1) * (Q + 1)) ^ 4 +
     8 * learningConsequencesDegreeCoefficient C Q + 4
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- This is the main rational threshold expansion for the singleton scheduler.
 /-- First half of the singleton-threshold estimate, retaining an elementary finite expression. -/
 theorem one_div_learningConsequencesThreshold_sq_le_expression
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -681,6 +690,9 @@ theorem one_div_learningConsequencesThreshold_sq_le_expression
         field_simp
   exact hratio
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- The finite exponential compression contains several nested square and power bounds.
 /-- The elementary singleton expression is bounded by the advertised binary exponential. -/
 theorem learningConsequencesSingletonExpression_le_two_pow
     (n C Q : ℕ) :
@@ -729,6 +741,9 @@ theorem learningConsequencesSingletonExpression_le_two_pow
   change R₀ * s ^ 4 * 9 ^ (2 * A * s) ≤ 2 ^ (H * s)
   exact hNat
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- Combining the two preceding large expressions requires the same declaration-local budget.
 /-- The reciprocal square of the influential-coordinate threshold is exponentially bounded in
 `sqrt(clog₂(n+1))+1`, hence polynomially bounded in `n`. -/
 theorem one_div_learningConsequencesThreshold_sq_le_two_pow
@@ -741,6 +756,9 @@ theorem one_div_learningConsequencesThreshold_sq_le_two_pow
   exact (one_div_learningConsequencesThreshold_sq_le_expression hregime).trans
     (by exact_mod_cast learningConsequencesSingletonExpression_le_two_pow n C Q)
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- Normalizing the `min` split and reciprocal squares is deterministic but elaboration-heavy.
 /-- The capped singleton accuracy has polynomially bounded reciprocal square. -/
 theorem one_div_singletonInfluenceAccuracy_sq_le
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -752,6 +770,9 @@ theorem one_div_singletonInfluenceAccuracy_sq_le
   let τ := learningConsequencesThreshold t ε
   let P : ℕ := 2 ^ (learningConsequencesSingletonExponentCoefficient C Q *
     (Nat.sqrt (Nat.clog 2 (n + 1)) + 1))
+  change (1 / (singletonInfluenceAccuracy t ε).1 : ℚ) ^ 2 ≤
+    ((16 * P : ℕ) : ℚ)
+  norm_num only [Nat.cast_mul, Nat.cast_ofNat]
   have hP : (1 / τ : ℚ) ^ 2 ≤ P := by
     have hbase := one_div_learningConsequencesThreshold_sq_le_two_pow hregime
     change (1 / τ : ℚ) ^ 2 ≤ (P : ℚ) at hbase
@@ -762,16 +783,20 @@ theorem one_div_singletonInfluenceAccuracy_sq_le
       exact h]
     calc
       (1 / (τ / 4) : ℚ) ^ 2 = (16 : ℚ) * (1 / τ : ℚ) ^ 2 := by
-        field_simp [ne_of_gt (learningConsequencesThreshold_pos t ε)]
+        simp only [div_eq_mul_inv]
+        norm_num
         ring
       _ ≤ (16 : ℚ) * (P : ℚ) :=
         mul_le_mul_of_nonneg_left hP (by norm_num)
-    · rw [show (singletonInfluenceAccuracy t ε).1 = (1 / 2 : ℚ) by
+  · rw [show (singletonInfluenceAccuracy t ε).1 = (1 / 2 : ℚ) by
       rw [singletonInfluenceAccuracy_value, min_eq_right]
       exact le_of_not_ge h]
     have hPone : (1 : ℚ) ≤ P := by exact_mod_cast Nat.one_le_two_pow
-    change (4 : ℚ) ≤ (16 : ℚ) * (P : ℚ)
-    nlinarith
+    calc
+      (1 / (1 / 2 : ℚ)) ^ 2 = 4 := by norm_num
+      _ ≤ 16 * 1 := by norm_num
+      _ ≤ 16 * (P : ℚ) :=
+        mul_le_mul_of_nonneg_left hPone (by norm_num)
 
 theorem singletonInfluenceFailureBits_eq
     (n : ℕ) :
@@ -787,6 +812,9 @@ theorem singletonInfluenceFailureBits_eq
     ring]
   rw [Nat.ceil_natCast]
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- The scheduler estimate combines failure-bit and reciprocal-square expansions.
 /-- Explicit polynomial row bound for the first-stage singleton estimates. -/
 theorem singletonInfluenceSampleCount_cast_le_subsqrt
     {C Q : ℕ} {t : PositiveInfluenceBound}
@@ -796,33 +824,47 @@ theorem singletonInfluenceSampleCount_cast_le_subsqrt
       (2560 : ℚ) * (n + 1) *
         ((2 ^ (learningConsequencesSingletonExponentCoefficient C Q *
           (Nat.sqrt (Nat.clog 2 (n + 1)) + 1)) : ℕ) : ℚ) := by
+  let P : ℕ := 2 ^ (learningConsequencesSingletonExponentCoefficient C Q *
+    (Nat.sqrt (Nat.clog 2 (n + 1)) + 1))
+  change (singletonInfluenceSampleCount n t ε : ℚ) ≤
+    (2560 : ℚ) * (n + 1) * (P : ℚ)
   have hscheduler := fourierEstimatorSampleCount_cast_le
     (singletonInfluenceAccuracy t ε) (singletonInfluenceConfidence n)
   have hbits : Nat.clog 2 (40 * (n + 1)) ≤ 40 * (n + 1) := by
     apply Nat.clog_le_of_le_pow
     exact nat_self_le_two_pow (40 * (n + 1))
-  have hinv := one_div_singletonInfluenceAccuracy_sq_le hregime
+  have hinvBase := one_div_singletonInfluenceAccuracy_sq_le hregime
+  have hinv : (1 / (singletonInfluenceAccuracy t ε).1 : ℚ) ^ 2 ≤
+      (16 : ℚ) * (P : ℚ) := by
+    simpa only [P, Nat.cast_mul, Nat.cast_ofNat] using hinvBase
   calc
     (singletonInfluenceSampleCount n t ε : ℚ) ≤
         4 * fourierEstimatorFailureBits (singletonInfluenceConfidence n) /
           (singletonInfluenceAccuracy t ε).1 ^ 2 := by
       simpa [singletonInfluenceSampleCount] using hscheduler
     _ = 4 * fourierEstimatorFailureBits (singletonInfluenceConfidence n) *
-        (1 / (singletonInfluenceAccuracy t ε).1) ^ 2 := by field_simp
+        (1 / (singletonInfluenceAccuracy t ε).1) ^ 2 := by
+      simp only [div_eq_mul_inv]
+      norm_num
     _ ≤ (4 : ℚ) * (40 * (n + 1) : ℚ) *
-        ((16 : ℚ) * ((2 ^ (learningConsequencesSingletonExponentCoefficient C Q *
-          (Nat.sqrt (Nat.clog 2 (n + 1)) + 1)) : ℕ) : ℚ)) := by
+        ((16 : ℚ) * (P : ℚ)) := by
       have hbitsRat : (fourierEstimatorFailureBits
           (singletonInfluenceConfidence n) : ℚ) ≤ 40 * (n + 1) := by
         rw [singletonInfluenceFailureBits_eq]
         exact_mod_cast hbits
-      norm_num only [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hbitsRat
-      exact mul_le_mul
-        (mul_le_mul_of_nonneg_left hbitsRat (by norm_num)) hinv
-        (by positivity) (by positivity)
+      calc
+        (4 : ℚ) * fourierEstimatorFailureBits (singletonInfluenceConfidence n) *
+            (1 / (singletonInfluenceAccuracy t ε).1) ^ 2 ≤
+          4 * (40 * (n + 1) : ℚ) *
+            (1 / (singletonInfluenceAccuracy t ε).1) ^ 2 :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hbitsRat (by norm_num)) (sq_nonneg _)
+        _ ≤ 4 * (40 * (n + 1) : ℚ) * ((16 : ℚ) * (P : ℚ)) :=
+          mul_le_mul_of_nonneg_left hinv
+            (mul_nonneg (by norm_num)
+              (mul_nonneg (by norm_num) (by exact_mod_cast Nat.zero_le (n + 1))))
     _ = (2560 : ℚ) * (n + 1) *
-        ((2 ^ (learningConsequencesSingletonExponentCoefficient C Q *
-          (Nat.sqrt (Nat.clog 2 (n + 1)) + 1)) : ℕ) : ℚ) := by ring
+        (P : ℚ) := by ring
 
 def learningConsequencesSingletonSampleConstant (C Q : ℕ) : ℕ :=
   2560 * 2 ^ (2 * learningConsequencesSingletonExponentCoefficient C Q)
@@ -830,6 +872,9 @@ def learningConsequencesSingletonSampleConstant (C Q : ℕ) : ℕ :=
 def learningConsequencesSingletonSampleExponent (C Q : ℕ) : ℕ :=
   learningConsequencesSingletonExponentCoefficient C Q + 1
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- This finite power rearrangement can require deep normalization on large symbolic exponents.
 theorem two_pow_mul_sqrt_clog_add_one_le_fixed_power (n H : ℕ) :
     2 ^ (H * (Nat.sqrt (Nat.clog 2 (n + 1)) + 1)) ≤
       2 ^ (2 * H) * (n + 1) ^ H := by
@@ -854,6 +899,9 @@ theorem two_pow_mul_sqrt_clog_add_one_le_fixed_power (n H : ℕ) :
         _ = 2 ^ (H + H) * (n + 1) ^ H := by rw [pow_add]
         _ = 2 ^ (2 * H) * (n + 1) ^ H := by rw [show H + H = 2 * H by omega]
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- Final singleton sample compression reuses both heavy scheduler bounds above.
 theorem singletonInfluenceSampleCount_le_fixed_power
     {C Q : ℕ} {t : PositiveInfluenceBound}
     {ε : PositiveLearningParameter}
@@ -871,32 +919,43 @@ theorem singletonInfluenceSampleCount_le_fixed_power
     change 2 ^ (H * s) ≤ 2 ^ (2 * H) * (n + 1) ^ H at hbase
     exact hbase
   have hscheduler := singletonInfluenceSampleCount_cast_le_subsqrt hregime
-  change (singletonInfluenceSampleCount n t ε : ℚ) ≤
-    (2560 : ℚ) * (n + 1) * ((2 ^ (H * s) : ℕ) : ℚ) at hscheduler
+  have hscheduler' : (singletonInfluenceSampleCount n t ε : ℚ) ≤
+      (2560 : ℚ) * (n + 1) * ((2 ^ (H * s) : ℕ) : ℚ) := by
+    simpa only [L, s, H] using hscheduler
+  have hpowRat : ((2 ^ (H * s) : ℕ) : ℚ) ≤
+      ((2 ^ (2 * H) * (n + 1) ^ H : ℕ) : ℚ) := by
+    exact_mod_cast hpow
+  have htargetNat :
+      2560 * (n + 1) * (2 ^ (2 * H) * (n + 1) ^ H) =
+        learningConsequencesSingletonSampleConstant C Q *
+          (n + 1) ^ learningConsequencesSingletonSampleExponent C Q := by
+    unfold learningConsequencesSingletonSampleConstant
+      learningConsequencesSingletonSampleExponent
+    rw [pow_succ]
+    ring
   have hbound : (singletonInfluenceSampleCount n t ε : ℚ) ≤
-      (learningConsequencesSingletonSampleConstant C Q *
-        (n + 1) ^ learningConsequencesSingletonSampleExponent C Q : ℕ) := by
+      ((learningConsequencesSingletonSampleConstant C Q *
+        (n + 1) ^ learningConsequencesSingletonSampleExponent C Q : ℕ) : ℚ) := by
     calc
       (singletonInfluenceSampleCount n t ε : ℚ) ≤
-          (2560 : ℚ) * (n + 1) * ((2 ^ (H * s) : ℕ) : ℚ) := hscheduler
-      _ ≤ 2560 * (n + 1) *
-          (2 ^ (2 * H) * (n + 1) ^ H) := by
-        exact mul_le_mul_of_nonneg_left (by exact_mod_cast hpow) (by positivity)
-      _ = (learningConsequencesSingletonSampleConstant C Q *
-          (n + 1) ^ learningConsequencesSingletonSampleExponent C Q : ℕ) := by
-        push_cast
-        unfold learningConsequencesSingletonSampleConstant
-          learningConsequencesSingletonSampleExponent
-        rw [pow_succ]
-        ring
+          (2560 : ℚ) * (n + 1) * ((2 ^ (H * s) : ℕ) : ℚ) := hscheduler'
+      _ ≤ (2560 : ℚ) * (n + 1) *
+          ((2 ^ (2 * H) * (n + 1) ^ H : ℕ) : ℚ) :=
+        mul_le_mul_of_nonneg_left hpowRat
+          (mul_nonneg (by norm_num) (by exact_mod_cast Nat.zero_le (n + 1)))
+      _ = ((learningConsequencesSingletonSampleConstant C Q *
+          (n + 1) ^ learningConsequencesSingletonSampleExponent C Q : ℕ) : ℚ) := by
+        have hcast := congrArg (fun value : ℕ => (value : ℚ)) htargetNat
+        norm_num only [Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_one,
+          Nat.cast_ofNat] at hcast
+        norm_num only [Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_one,
+          Nat.cast_ofNat]
+        exact hcast
   exact_mod_cast hbound
 
 end
 
 section
-
-set_option maxRecDepth 10000
-set_option maxHeartbeats 14000000
 
 /-- Fixed exponent for the complete two-stage random-example budget. -/
 def learningConsequencesRandomExampleExponent (C Q : ℕ) : ℕ :=
@@ -919,6 +978,9 @@ def learningConsequencesRandomExampleWorkConstant (C Q : ℕ) : ℕ :=
     2 * learningConsequencesFamilyConstant C Q *
       learningConsequencesSecondStageSampleConstant C Q
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 14000000 in
+-- Combining both scheduler stages expands the largest finite resource polynomial in the module.
 /-- Exercise 9.21(b): the public two-stage random-example budget is bounded by one fixed power
 of the ambient dimension. -/
 theorem monotoneBoundedInfluenceRandomExampleBudget_le_fixed_power
@@ -978,6 +1040,9 @@ theorem monotoneBoundedInfluenceRandomExampleBudget_le_fixed_power
       dsimp [A, A₁, A₂, D, N, learningConsequencesRandomExampleConstant]
       ring
 
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 14000000 in
+-- The charged-work variant adds one more symbolic dimension factor to the same expansion.
 /-- Exercise 9.21(b): the charged local-work budget is likewise bounded by a fixed power. -/
 theorem monotoneBoundedInfluenceWorkBudget_le_fixed_power
     {C Q : ℕ} {t : PositiveInfluenceBound}
