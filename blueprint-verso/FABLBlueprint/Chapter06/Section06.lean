@@ -236,7 +236,7 @@ $`\sum_{j=1}^n x_j` is divisible by $`3`. Prove the Fourier expansion
 $$`
 \operatorname{mod}_3(x)
 =\frac13+\frac23\left(-\frac12\right)^n
- \sum_{\substack{S\subseteq[n]\\ |S|\ {\rm even}}}
+ \sum_{\substack{S\subseteq[n]\\ |S|\ \mathrm{even}}}
  (-1)^{(|S|\bmod4)/2}(\sqrt3)^{|S|}x^S,
 `
 and conclude that $`\operatorname{mod}_3` is
